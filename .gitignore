@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.env
+dist/
+build/
+*.egg-info/
+
+# Node / general
+node_modules/
+.DS_Store
+
+# Ansible
+*.retry
+
+# IDE
+.vscode/
+.idea/
+
+# Archives
+*.zip
+*.tar.gz
+
+# Kubernetes
+*.kube/

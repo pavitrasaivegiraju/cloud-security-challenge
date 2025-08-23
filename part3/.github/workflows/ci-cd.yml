@@ -1,0 +1,48 @@
+name: CI-CD (Lambda)
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build_test_scan_deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest bandit pip-audit
+
+      - name: Run unit tests
+        working-directory: part3/lambda
+        run: pytest -q
+
+      - name: Static security scan (Bandit)
+        run: bandit -r .
+
+      - name: Python dependency audit
+        run: pip-audit
+
+      - name: Package Lambda
+        working-directory: part3/lambda
+        run: zip -r ../../function.zip lambda_function.py
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Deploy to AWS Lambda
+        run: |
+          aws lambda update-function-code             --function-name "$LAMBDA_FUNCTION_NAME"             --zip-file fileb://function.zip
